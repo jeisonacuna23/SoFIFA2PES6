@@ -18,7 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import compose.icons.fontawesomeicons.FontAwesomeIcons
+import compose.icons.FontAwesomeIcons
+import compose.icons.fontawesomeicons.Solid
 
 class MainActivity : ComponentActivity() {
     private var pendingText by mutableStateOf("")
