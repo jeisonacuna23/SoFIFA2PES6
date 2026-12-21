@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import compose.icons.FontAwesomeIcons
+import compose.icons.fontawesomeicons.FontAwesomeIcons
 
 class MainActivity : ComponentActivity() {
     private var pendingText by mutableStateOf("")
@@ -127,7 +127,7 @@ fun SoFIFA2PES6App(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        ButtonContent(FontAwesomeIcons.solidPaste, "Pegar")
+                        ButtonContent(FontAwesomeIcons.Solid.Paste, "Pegar")
                     }
 
                     Button(
@@ -147,7 +147,7 @@ fun SoFIFA2PES6App(
                             contentColor = Color.Black
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.bolt, "Convertir")
+                        ButtonContent(FontAwesomeIcons.Solid.Bolt, "Convertir")
                     }
                 }
 
@@ -168,7 +168,7 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFF16A34A)
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.download, "Descargar TXT")
+                        ButtonContent(FontAwesomeIcons.Solid.Download, "Descargar TXT")
                     }
 
                     Button(
@@ -183,7 +183,7 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFFDC2626)
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.trashAlt, "Limpiar")
+                        ButtonContent(FontAwesomeIcons.Solid.TrashAlt, "Limpiar")
                     }
                 }
 
@@ -220,7 +220,7 @@ fun SoFIFA2PES6App(
                         containerColor = Color(0xFF374151)
                     )
                 ) {
-                    ButtonContent(FontAwesomeIcons.copy, "Copiar resultado")
+                    ButtonContent(FontAwesomeIcons.Solid.Copy, "Copiar resultado")
                 }
 
                 Spacer(Modifier.height(20.dp))
