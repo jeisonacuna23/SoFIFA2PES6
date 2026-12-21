@@ -14,6 +14,38 @@ object SoFIFAConverter {
         value.roundToInt().coerceIn(min, max)
 
     private fun getStat(raw: String, pattern: String, fallback: Int): Int {
+        val labels = pattern
+            .replace("(\\d{2})\\s+", "")
+            .split("|")
+            .map { it.trim() }
+
+        val lines = raw.lines()
+
+        for (label in labels) {
+            for (i in lines.indices) {
+                if (lines[i].trim().equals(label, ignoreCase = true)) {
+                    val inline = Regex(
+                        "^${Regex.escape(label)}\\s+(\\d{1,2})$",
+                        RegexOption.IGNORE_CASE
+                    ).find(lines[i])
+
+                    if (inline != null) {
+                        return inline.groupValues[1].toInt()
+                    }
+
+                    for (j in i + 1 until minOf(i + 4, lines.size)) {
+                        val candidate = lines[j].trim()
+                        if (candidate.isEmpty()) continue
+
+                        if (candidate.matches(Regex("\\d{1,2}"))) {
+                            return candidate.toInt()
+                        }
+                        break
+                    }
+                }
+            }
+        }
+
         val match = Regex(pattern, RegexOption.IGNORE_CASE).find(raw)
         return match?.groupValues?.get(1)?.toIntOrNull() ?: fallback
     }
@@ -39,14 +71,17 @@ object SoFIFAConverter {
         val lines = raw.split(Regex("\\r?\\n"))
         var name = "Unknown Player"
 
-        for (line in lines.take(15)) {
-            val candidate = line.trim()
-            if (candidate.length > 2 && candidate.length < 40 &&
-                !Regex("sofifa|overall|potential|value|wage", RegexOption.IGNORE_CASE).containsMatchIn(candidate)
-            ) {
-                name = candidate.replace(Regex("\\s*\\(\\d+\\)\\s*$"), "")
-                break
-            }
+        val overallIndex = lines.indexOfFirst {
+            Regex("\\bOverall rating\\b", RegexOption.IGNORE_CASE)
+                .containsMatchIn(it)
+        }
+
+        if (overallIndex > 0) {
+            name = lines.subList(0, overallIndex)
+                .lastOrNull { it.isNotBlank() }
+                ?.trim()
+                ?.replace(Regex("\\s*\\(\\d+\\)\\s*$"), "")
+                ?: "Unknown Player"
         }
 
         val fileName = name.lowercase()
@@ -54,8 +89,18 @@ object SoFIFAConverter {
             .trim('_')
             .ifEmpty { "jugador_pes6" }
 
-        val foot = Regex("Preferred Foot\\s*(Left|Right)", RegexOption.IGNORE_CASE)
-            .find(raw)?.groupValues?.get(1)
+        val footIndex = lines.indexOfFirst {
+            it.trim().equals("Preferred foot", ignoreCase = true)
+        }
+
+        val foot = if (footIndex >= 0) {
+            lines.drop(footIndex + 1)
+                .firstOrNull { it.isNotBlank() }
+                ?.trim()
+        } else {
+            Regex("Preferred Foot\\s*(Left|Right)", RegexOption.IGNORE_CASE)
+                .find(raw)?.groupValues?.get(1)
+        }
 
         val strongFoot = when (foot?.lowercase()) {
             "left" -> "L"
