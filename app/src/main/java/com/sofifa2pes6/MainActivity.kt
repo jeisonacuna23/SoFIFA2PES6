@@ -12,13 +12,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import compose.icons.FontAwesomeIcons
 
 class MainActivity : ComponentActivity() {
-
     private var pendingText by mutableStateOf("")
 
     private val createFile = registerForActivityResult(
@@ -60,6 +62,18 @@ private val darkSurface = Color(0xFF161B22)
 private val yellow = Color(0xFFFACC15)
 
 @Composable
+private fun ButtonContent(icon: ImageVector, label: String) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label)
+    }
+}
+
+@Composable
 fun SoFIFA2PES6App(
     onPaste: () -> String,
     onCopy: (String) -> Unit,
@@ -78,7 +92,9 @@ fun SoFIFA2PES6App(
         )
     ) {
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
             color = darkBackground
         ) {
             Column(
@@ -87,26 +103,18 @@ fun SoFIFA2PES6App(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
-                Text(
-                    "SoFIFA → PES 6 Converter",
-                    color = yellow,
-                    fontSize = 23.sp
-                )
+                Text("SoFIFA → PES 6 Converter", color = yellow, fontSize = 23.sp)
 
                 Spacer(Modifier.height(18.dp))
-
                 Text("1. Pega aquí los datos de SoFIFA", color = Color.White)
-
                 Spacer(Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 180.dp),
+                    modifier = Modifier.fillMaxWidth().height(180.dp),
                     placeholder = { Text("Pega aquí el texto copiado de SoFIFA...") },
-                    minLines = 7
+                    maxLines = Int.MAX_VALUE
                 )
 
                 Spacer(Modifier.height(12.dp))
@@ -119,7 +127,7 @@ fun SoFIFA2PES6App(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("📋 Pegar")
+                        ButtonContent(FontAwesomeIcons.Solid.Paste, "Pegar")
                     }
 
                     Button(
@@ -139,7 +147,7 @@ fun SoFIFA2PES6App(
                             contentColor = Color.Black
                         )
                     ) {
-                        Text("⚡ Convertir")
+                        ButtonContent(FontAwesomeIcons.Solid.Bolt, "Convertir")
                     }
                 }
 
@@ -160,7 +168,7 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFF16A34A)
                         )
                     ) {
-                        Text("💾 Descargar TXT")
+                        ButtonContent(FontAwesomeIcons.Solid.Download, "Descargar TXT")
                     }
 
                     Button(
@@ -175,31 +183,25 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFFDC2626)
                         )
                     ) {
-                        Text("🗑️ Limpiar")
+                        ButtonContent(FontAwesomeIcons.Solid.TrashAlt, "Limpiar")
                     }
                 }
 
                 Spacer(Modifier.height(12.dp))
-
                 Text(status, color = yellow, fontSize = 13.sp)
-
                 Spacer(Modifier.height(12.dp))
-
                 Text("2. Resultado en formato PES 6", color = Color.White)
-
                 Spacer(Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = output,
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 220.dp),
+                    modifier = Modifier.fillMaxWidth().height(220.dp),
                     placeholder = {
                         Text("Aquí aparecerán las estadísticas convertidas...")
                     },
-                    minLines = 10
+                    maxLines = Int.MAX_VALUE
                 )
 
                 Spacer(Modifier.height(10.dp))
@@ -218,7 +220,7 @@ fun SoFIFA2PES6App(
                         containerColor = Color(0xFF374151)
                     )
                 ) {
-                    Text("📑 Copiar resultado")
+                    ButtonContent(FontAwesomeIcons.Solid.Copy, "Copiar resultado")
                 }
 
                 Spacer(Modifier.height(20.dp))
