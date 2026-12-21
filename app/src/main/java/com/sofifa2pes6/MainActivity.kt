@@ -11,6 +11,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,8 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import compose.icons.FontAwesomeIcons
-import compose.icons.fontawesomeicons.Solid
 
 class MainActivity : ComponentActivity() {
     private var pendingText by mutableStateOf("")
@@ -128,7 +132,7 @@ fun SoFIFA2PES6App(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.Paste, "Pegar")
+                        ButtonContent(Icons.Default.ContentPaste, "Pegar")
                     }
 
                     Button(
@@ -148,7 +152,7 @@ fun SoFIFA2PES6App(
                             contentColor = Color.Black
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.Bolt, "Convertir")
+                        ButtonContent(Icons.Default.FlashOn, "Convertir")
                     }
                 }
 
@@ -169,7 +173,7 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFF16A34A)
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.Download, "Descargar TXT")
+                        ButtonContent(Icons.Default.FileDownload, "Descargar TXT")
                     }
 
                     Button(
@@ -184,7 +188,7 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFFDC2626)
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.TrashAlt, "Limpiar")
+                        ButtonContent(Icons.Default.Delete, "Limpiar")
                     }
                 }
 
@@ -221,7 +225,7 @@ fun SoFIFA2PES6App(
                         containerColor = Color(0xFF374151)
                     )
                 ) {
-                    ButtonContent(FontAwesomeIcons.Solid.Copy, "Copiar resultado")
+                    ButtonContent(Icons.Default.ContentCopy, "Copiar resultado")
                 }
 
                 Spacer(Modifier.height(20.dp))
