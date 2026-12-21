@@ -229,29 +229,35 @@ private fun PlayerResultScreen(
     onCopy: () -> Unit,
     onSave: () -> Unit
 ) {
+    fun field(label: String): String =
+        output.lines().firstOrNull { it.startsWith("$label:") }
+            ?.substringAfter(":")?.trim().orEmpty()
+
     val stats = remember(output) {
         output.substringAfter("--------------------------------", "")
             .substringBefore("--------------------------------")
             .lines()
             .mapNotNull { line ->
                 val match = Regex("^(.+?):\\s*(\\d+)$").find(line.trim())
-                if (match != null) {
-                    match.groupValues[1] to match.groupValues[2].toInt()
-                } else null
+                match?.let {
+                    it.groupValues[1] to it.groupValues[2].toInt()
+                }
             }
     }
 
-    val position = remember(output) {
-        output.lines()
-            .firstOrNull { it.startsWith("Registered Position:") }
-            ?.substringAfter(":")
-            ?.trim() ?: ""
-    }
+    val secondary = field("Secondary Positions")
+    val foot = field("Stronger Foot")
+    val weakAccuracy = field("Weak Foot Accuracy")
+    val weakFrequency = field("Weak Foot Frequency")
+    val specials = field("Special Abilities")
+        .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+    val position = field("Registered Position")
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .padding(horizontal = 10.dp, vertical = 5.dp)
     ) {
         Text(
             text = playerName,
@@ -259,56 +265,86 @@ private fun PlayerResultScreen(
             fontSize = 19.sp,
             maxLines = 1
         )
-
         Text(
             text = "PES 6  •  Posición: $position",
             color = Color.LightGray,
             fontSize = 11.sp
         )
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
 
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+        Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            stats.forEach { (label, value) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = label,
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f)
-                    )
+            Column(
+                modifier = Modifier.weight(0.40f).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text("DATOS DEL JUGADOR", color = yellow, fontSize = 11.sp)
 
-                    Surface(
-                        color = pesStatColor(value),
-                        modifier = Modifier
-                            .width(34.dp)
-                            .fillMaxHeight()
+                PlayerInfoRow("Pos. secundarias", secondary)
+                PlayerInfoRow("Pie dominante", foot)
+                PlayerInfoRow("Precisión pie débil", weakAccuracy)
+                PlayerInfoRow("Frecuencia pie débil", weakFrequency)
+
+                Spacer(Modifier.height(5.dp))
+                Text("HABILIDADES ESPECIALES", color = yellow, fontSize = 11.sp)
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    specials.forEach { ability ->
+                        Text(
+                            text = "• $ability",
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(0.60f).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                Text("ATRIBUTOS", color = yellow, fontSize = 11.sp)
+
+                stats.forEach { (label, value) ->
+                    Row(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+                        Text(
+                            text = label,
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Surface(
+                            color = pesStatColor(value),
+                            modifier = Modifier.width(34.dp).fillMaxHeight()
                         ) {
-                            Text(
-                                text = value.toString(),
-                                color = Color.Black,
-                                fontSize = 10.sp
-                            )
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = value.toString(),
+                                    color = Color.Black,
+                                    fontSize = 10.sp
+                                )
+                            }
                         }
                     }
                 }
             }
         }
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(5.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Button(
@@ -318,7 +354,6 @@ private fun PlayerResultScreen(
             ) {
                 Text("Volver", fontSize = 10.sp)
             }
-
             Button(
                 onClick = onSave,
                 modifier = Modifier.weight(1f).height(34.dp),
@@ -329,7 +364,6 @@ private fun PlayerResultScreen(
             ) {
                 Text("TXT", fontSize = 10.sp)
             }
-
             Button(
                 onClick = onCopy,
                 modifier = Modifier.weight(1f).height(34.dp),
@@ -341,6 +375,19 @@ private fun PlayerResultScreen(
                 Text("Copiar", fontSize = 10.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun PlayerInfoRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(label, color = Color.LightGray, fontSize = 9.sp)
+        Text(
+            text = value.ifBlank { "—" },
+            color = Color.White,
+            fontSize = 11.sp,
+            maxLines = 2
+        )
     }
 }
 
