@@ -87,7 +87,9 @@ fun SoFIFA2PES6App(
     var input by remember { mutableStateOf("") }
     var output by remember { mutableStateOf("") }
     var fileName by remember { mutableStateOf("jugador_pes6") }
+    var playerName by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
+    var showResults by remember { mutableStateOf(false) }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -102,134 +104,249 @@ fun SoFIFA2PES6App(
                 .windowInsetsPadding(WindowInsets.safeDrawing),
             color = darkBackground
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp)
-            ) {
-                Text("SoFIFA → PES 6 Converter", color = yellow, fontSize = 23.sp)
-
-                Spacer(Modifier.height(18.dp))
-                Text("1. Pega aquí los datos de SoFIFA", color = Color.White)
-                Spacer(Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    modifier = Modifier.fillMaxWidth().height(180.dp),
-                    placeholder = { Text("Pega aquí el texto copiado de SoFIFA...") },
-                    maxLines = Int.MAX_VALUE
+            if (showResults) {
+                PlayerResultScreen(
+                    playerName = playerName,
+                    output = output,
+                    onBack = { showResults = false },
+                    onCopy = { onCopy(output) },
+                    onSave = { onSave(fileName, output) }
                 )
-
-                Spacer(Modifier.height(12.dp))
-
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = {
-                            input = onPaste()
-                            status = "Texto pegado."
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        ButtonContent(Icons.Default.ContentPaste, "Pegar")
-                    }
-
-                    Button(
-                        onClick = {
-                            if (input.isBlank()) {
-                                status = "Primero pega el texto de SoFIFA."
-                            } else {
-                                val result = SoFIFAConverter.convert(input.trim())
-                                output = result.output
-                                fileName = result.fileName
-                                status = "Conversión lista para ${result.fileName}."
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = yellow,
-                            contentColor = Color.Black
-                        )
-                    ) {
-                        ButtonContent(Icons.Default.FlashOn, "Convertir")
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = {
-                            if (output.isBlank()) {
-                                status = "No hay resultado para descargar."
-                            } else {
-                                onSave(fileName, output)
-                                status = "Selecciona dónde guardar el archivo."
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF16A34A)
-                        )
-                    ) {
-                        ButtonContent(Icons.Default.FileDownload, "Descargar TXT")
-                    }
-
-                    Button(
-                        onClick = {
-                            input = ""
-                            output = ""
-                            fileName = "jugador_pes6"
-                            status = "Campos limpiados."
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFDC2626)
-                        )
-                    ) {
-                        ButtonContent(Icons.Default.Delete, "Limpiar")
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-                Text(status, color = yellow, fontSize = 13.sp)
-                Spacer(Modifier.height(12.dp))
-                Text("2. Resultado en formato PES 6", color = Color.White)
-                Spacer(Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = output,
-                    onValueChange = {},
-                    readOnly = true,
-                    modifier = Modifier.fillMaxWidth().height(220.dp),
-                    placeholder = {
-                        Text("Aquí aparecerán las estadísticas convertidas...")
-                    },
-                    maxLines = Int.MAX_VALUE
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                Button(
-                    onClick = {
-                        if (output.isBlank()) {
-                            status = "No hay resultado para copiar."
-                        } else {
-                            onCopy(output)
-                            status = "Resultado copiado al portapapeles."
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF374151)
-                    )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp)
                 ) {
-                    ButtonContent(Icons.Default.ContentCopy, "Copiar resultado")
-                }
+                    Text(
+                        "SoFIFA → PES 6 Converter",
+                        color = yellow,
+                        fontSize = 23.sp
+                    )
 
-                Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(18.dp))
+                    Text("1. Pega aquí los datos de SoFIFA", color = Color.White)
+                    Spacer(Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = input,
+                        onValueChange = { input = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp),
+                        placeholder = {
+                            Text("Pega aquí el texto copiado de SoFIFA...")
+                        },
+                        maxLines = Int.MAX_VALUE
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = {
+                                input = onPaste()
+                                status = "Texto pegado."
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            ButtonContent(Icons.Default.ContentPaste, "Pegar")
+                        }
+
+                        Button(
+                            onClick = {
+                                if (input.isBlank()) {
+                                    status = "Primero pega el texto de SoFIFA."
+                                } else {
+                                    val result = SoFIFAConverter.convert(input.trim())
+                                    output = result.output
+                                    fileName = result.fileName
+                                    playerName = result.name
+                                    showResults = true
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = yellow,
+                                contentColor = Color.Black
+                            )
+                        ) {
+                            ButtonContent(Icons.Default.FlashOn, "Convertir")
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = {
+                                if (output.isBlank()) {
+                                    status = "No hay resultado para descargar."
+                                } else {
+                                    onSave(fileName, output)
+                                    status = "Selecciona dónde guardar el archivo."
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF16A34A)
+                            )
+                        ) {
+                            ButtonContent(Icons.Default.FileDownload, "Descargar TXT")
+                        }
+
+                        Button(
+                            onClick = {
+                                input = ""
+                                output = ""
+                                fileName = "jugador_pes6"
+                                playerName = ""
+                                status = "Campos limpiados."
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDC2626)
+                            )
+                        ) {
+                            ButtonContent(Icons.Default.Delete, "Limpiar")
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    Text(status, color = yellow, fontSize = 13.sp)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun PlayerResultScreen(
+    playerName: String,
+    output: String,
+    onBack: () -> Unit,
+    onCopy: () -> Unit,
+    onSave: () -> Unit
+) {
+    val stats = remember(output) {
+        output.substringAfter("--------------------------------", "")
+            .substringBefore("--------------------------------")
+            .lines()
+            .mapNotNull { line ->
+                val match = Regex("^(.+?):\\s*(\\d+)$").find(line.trim())
+                if (match != null) {
+                    match.groupValues[1] to match.groupValues[2].toInt()
+                } else null
+            }
+    }
+
+    val position = remember(output) {
+        output.lines()
+            .firstOrNull { it.startsWith("Registered Position:") }
+            ?.substringAfter(":")
+            ?.trim() ?: ""
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+    ) {
+        Text(
+            text = playerName,
+            color = yellow,
+            fontSize = 19.sp,
+            maxLines = 1
+        )
+
+        Text(
+            text = "PES 6  •  Posición: $position",
+            color = Color.LightGray,
+            fontSize = 11.sp
+        )
+
+        Spacer(Modifier.height(4.dp))
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            stats.forEach { (label, value) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = label,
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Surface(
+                        color = pesStatColor(value),
+                        modifier = Modifier
+                            .width(34.dp)
+                            .fillMaxHeight()
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = value.toString(),
+                                color = Color.Black,
+                                fontSize = 10.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(4.dp))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Button(
+                onClick = onBack,
+                modifier = Modifier.weight(1f).height(34.dp),
+                contentPadding = PaddingValues(2.dp)
+            ) {
+                Text("Volver", fontSize = 10.sp)
+            }
+
+            Button(
+                onClick = onSave,
+                modifier = Modifier.weight(1f).height(34.dp),
+                contentPadding = PaddingValues(2.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF16A34A)
+                )
+            ) {
+                Text("TXT", fontSize = 10.sp)
+            }
+
+            Button(
+                onClick = onCopy,
+                modifier = Modifier.weight(1f).height(34.dp),
+                contentPadding = PaddingValues(2.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF374151)
+                )
+            ) {
+                Text("Copiar", fontSize = 10.sp)
+            }
+        }
+    }
+}
+
+private fun pesStatColor(value: Int): Color = when {
+    value >= 95 -> Color(0xFFFF3030)
+    value >= 80 -> Color(0xFFFFFF35)
+    value >= 73 -> Color(0xFF9BD34A)
+    else -> Color(0xFFF2F2F2)
 }
