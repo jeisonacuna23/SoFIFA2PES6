@@ -127,7 +127,7 @@ fun SoFIFA2PES6App(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.Paste, "Pegar")
+                        ButtonContent(FontAwesomeIcons.solidPaste, "Pegar")
                     }
 
                     Button(
@@ -147,7 +147,7 @@ fun SoFIFA2PES6App(
                             contentColor = Color.Black
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.Bolt, "Convertir")
+                        ButtonContent(FontAwesomeIcons.bolt, "Convertir")
                     }
                 }
 
@@ -168,7 +168,7 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFF16A34A)
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.Download, "Descargar TXT")
+                        ButtonContent(FontAwesomeIcons.download, "Descargar TXT")
                     }
 
                     Button(
@@ -183,7 +183,7 @@ fun SoFIFA2PES6App(
                             containerColor = Color(0xFFDC2626)
                         )
                     ) {
-                        ButtonContent(FontAwesomeIcons.Solid.TrashAlt, "Limpiar")
+                        ButtonContent(FontAwesomeIcons.trashAlt, "Limpiar")
                     }
                 }
 
@@ -220,7 +220,7 @@ fun SoFIFA2PES6App(
                         containerColor = Color(0xFF374151)
                     )
                 ) {
-                    ButtonContent(FontAwesomeIcons.Solid.Copy, "Copiar resultado")
+                    ButtonContent(FontAwesomeIcons.copy, "Copiar resultado")
                 }
 
                 Spacer(Modifier.height(20.dp))
